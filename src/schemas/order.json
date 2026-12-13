@@ -8,4 +8,3 @@
     "total": { "type": "number", "required": true }
   }
 }
-

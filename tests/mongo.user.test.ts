@@ -29,15 +29,22 @@ maybeDescribe("Mongo adapter e2e", () => {
           name: schemaName,
           primaryKey: "id",
           timestamps: true,
-          fields: { id: { type: "string", required: true }, email: { type: "string", required: true } }
+          fields: {
+            id: { type: "string", required: true },
+            email: { type: "string", required: true },
+          },
         },
         null,
-        2
+        2,
       ),
-      "utf8"
+      "utf8",
     );
     const config = normalizeConfig({
-      server: { existingApp: express(), basePath: "/api", graphqlPath: "/graphql" },
+      server: {
+        existingApp: express(),
+        basePath: "/api",
+        graphqlPath: "/graphql",
+      },
       database: { type: "mongodb", url: MONGO_URL },
       schemas: { [schemaName]: { file: schemaFile } },
     });
@@ -62,4 +69,3 @@ maybeDescribe("Mongo adapter e2e", () => {
     await request(app).get(`/api/${schemaName}/${id}`).expect(200);
   });
 });
-

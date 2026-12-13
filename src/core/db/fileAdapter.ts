@@ -26,7 +26,10 @@ export class FileAdapter implements DBAdapter {
   private async withLock(filePath: string, fn: () => Promise<void>) {
     const current = this.locks.get(filePath) ?? Promise.resolve();
     const next = current.then(fn, fn);
-    this.locks.set(filePath, next.catch(() => {}));
+    this.locks.set(
+      filePath,
+      next.catch(() => {}),
+    );
     await next;
   }
 
@@ -50,7 +53,13 @@ export class FileAdapter implements DBAdapter {
       }
       const byId = new Map(arr.map((x: any) => [x[schema.primaryKey], x]));
       if (schema.pk.strategy === "sequence" && schema.pk.type === "number") {
-        const maxId = arr.reduce((m, x) => (typeof x[schema.primaryKey] === "number" && x[schema.primaryKey] > m ? x[schema.primaryKey] : m), 0);
+        const maxId = arr.reduce(
+          (m, x) =>
+            typeof x[schema.primaryKey] === "number" && x[schema.primaryKey] > m
+              ? x[schema.primaryKey]
+              : m,
+          0,
+        );
         const next = Math.max(schema.pk.start, maxId + schema.pk.step);
         this.seqNext.set(schema.name, next);
       }
@@ -141,10 +150,15 @@ export class FileAdapter implements DBAdapter {
     if (!sort?.field) return arr;
     const dir = sort.direction === "desc" ? -1 : 1;
     const f = sort.field;
-    return [...arr].sort((a, b) => (a[f] > b[f] ? dir : a[f] < b[f] ? -dir : 0));
+    return [...arr].sort((a, b) =>
+      a[f] > b[f] ? dir : a[f] < b[f] ? -dir : 0,
+    );
   }
 
-  async find(schema: NormalizedSchema, opts: { filter?: FindFilter; pagination?: Pagination; sort?: Sort }): Promise<any[]> {
+  async find(
+    schema: NormalizedSchema,
+    opts: { filter?: FindFilter; pagination?: Pagination; sort?: Sort },
+  ): Promise<any[]> {
     const store = await this.load(schema);
     const filtered = store.data.filter((d) => this.matches(d, opts.filter));
     const sorted = this.sortDocs(filtered, opts.sort);
@@ -184,7 +198,11 @@ export class FileAdapter implements DBAdapter {
     return toInsert;
   }
 
-  async update(schema: NormalizedSchema, id: any, patch: any): Promise<any | null> {
+  async update(
+    schema: NormalizedSchema,
+    id: any,
+    patch: any,
+  ): Promise<any | null> {
     const store = await this.load(schema);
     const pk = schema.primaryKey;
     const existing = store.byId.get(id);

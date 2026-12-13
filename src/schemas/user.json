@@ -1,6 +1,11 @@
 {
   "name": "user",
-  "primaryKey": { "name": "id", "auto": true, "strategy": "uuid", "type": "string" },
+  "primaryKey": {
+    "name": "id",
+    "auto": true,
+    "strategy": "uuid",
+    "type": "string"
+  },
   "timestamps": true,
   "fields": {
     "id": { "type": "string", "required": true },

@@ -18,7 +18,7 @@ export class SqliteAdapter implements DBAdapter {
       this.db.pragma("journal_mode = WAL");
     } catch (e) {
       throw new Error(
-        "DB_ERROR: better-sqlite3 not installed or failed to load. Install optional dependency 'better-sqlite3' to use the SQLite adapter."
+        "DB_ERROR: better-sqlite3 not installed or failed to load. Install optional dependency 'better-sqlite3' to use the SQLite adapter.",
       );
     }
   }
@@ -76,7 +76,8 @@ export class SqliteAdapter implements DBAdapter {
     const def = schema.fields[field];
     if (!def) return value;
     if (def.type === "boolean") return value ? 1 : 0;
-    if (def.type === "json") return value == null ? null : JSON.stringify(value);
+    if (def.type === "json")
+      return value == null ? null : JSON.stringify(value);
     return value;
   }
 
@@ -97,7 +98,8 @@ export class SqliteAdapter implements DBAdapter {
   }
 
   private buildWhere(filter?: FindFilter) {
-    if (!filter || Object.keys(filter).length === 0) return { clause: "", params: [] as any[] };
+    if (!filter || Object.keys(filter).length === 0)
+      return { clause: "", params: [] as any[] };
     const parts: string[] = [];
     const params: any[] = [];
     for (const [k, v] of Object.entries(filter)) {
@@ -149,11 +151,16 @@ export class SqliteAdapter implements DBAdapter {
     return { clause, params };
   }
 
-  async find(schema: NormalizedSchema, opts: { filter?: FindFilter; pagination?: Pagination; sort?: Sort }): Promise<any[]> {
+  async find(
+    schema: NormalizedSchema,
+    opts: { filter?: FindFilter; pagination?: Pagination; sort?: Sort },
+  ): Promise<any[]> {
     this.ensureTable(schema);
     const db = this.ensureDB();
     const { clause, params } = this.buildWhere(opts.filter);
-    const sort = opts.sort?.field ? `ORDER BY "${opts.sort.field}" ${opts.sort?.direction === "desc" ? "DESC" : "ASC"}` : "";
+    const sort = opts.sort?.field
+      ? `ORDER BY "${opts.sort.field}" ${opts.sort?.direction === "desc" ? "DESC" : "ASC"}`
+      : "";
     const limit = opts.pagination?.limit ?? 50;
     const offset = opts.pagination?.offset ?? 0;
     const sql = `SELECT * FROM "${schema.name}" ${clause} ${sort} LIMIT ? OFFSET ?`;
@@ -164,7 +171,11 @@ export class SqliteAdapter implements DBAdapter {
   async findById(schema: NormalizedSchema, id: any): Promise<any | null> {
     this.ensureTable(schema);
     const db = this.ensureDB();
-    const row = db.prepare(`SELECT * FROM "${schema.name}" WHERE "${schema.primaryKey}" = ?`).get(id);
+    const row = db
+      .prepare(
+        `SELECT * FROM "${schema.name}" WHERE "${schema.primaryKey}" = ?`,
+      )
+      .get(id);
     return row ? this.fromDbRow(schema, row) : null;
   }
 
@@ -188,18 +199,25 @@ export class SqliteAdapter implements DBAdapter {
     const values = fields.map((f) => this.toDbValue(schema, f, toInsert[f]));
     const sql = `INSERT INTO "${schema.name}" (${cols}) VALUES (${placeholders})`;
     db.prepare(sql).run(...values);
-    const finalId = toInsert[pk] ?? db.prepare(`SELECT last_insert_rowid() AS id`).get().id;
+    const finalId =
+      toInsert[pk] ?? db.prepare(`SELECT last_insert_rowid() AS id`).get().id;
     return await this.findById(schema, finalId);
   }
 
-  async update(schema: NormalizedSchema, id: any, patch: any): Promise<any | null> {
+  async update(
+    schema: NormalizedSchema,
+    id: any,
+    patch: any,
+  ): Promise<any | null> {
     this.ensureTable(schema);
     const db = this.ensureDB();
     const existing = await this.findById(schema, id);
     if (!existing) return null;
     const updated: any = { ...existing, ...patch };
     if (schema.timestamps) updated.updatedAt = new Date().toISOString();
-    const fields = Object.keys(schema.fields).filter((f) => f !== schema.primaryKey);
+    const fields = Object.keys(schema.fields).filter(
+      (f) => f !== schema.primaryKey,
+    );
     const setClause = fields.map((f) => `"${f}" = ?`).join(", ");
     const values = fields.map((f) => this.toDbValue(schema, f, updated[f]));
     const sql = `UPDATE "${schema.name}" SET ${setClause} WHERE "${schema.primaryKey}" = ?`;
@@ -210,7 +228,9 @@ export class SqliteAdapter implements DBAdapter {
   async delete(schema: NormalizedSchema, id: any): Promise<boolean> {
     this.ensureTable(schema);
     const db = this.ensureDB();
-    const res = db.prepare(`DELETE FROM "${schema.name}" WHERE "${schema.primaryKey}" = ?`).run(id);
+    const res = db
+      .prepare(`DELETE FROM "${schema.name}" WHERE "${schema.primaryKey}" = ?`)
+      .run(id);
     return res.changes > 0;
   }
 }

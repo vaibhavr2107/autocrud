@@ -34,16 +34,20 @@ maybeDescribe("Postgres adapter e2e", () => {
           fields: {
             id: { type: "string", required: true },
             email: { type: "string", required: true },
-            password: { type: "string" }
-          }
+            password: { type: "string" },
+          },
         },
         null,
-        2
+        2,
       ),
-      "utf8"
+      "utf8",
     );
     const config = normalizeConfig({
-      server: { existingApp: express(), basePath: "/api", graphqlPath: "/graphql" },
+      server: {
+        existingApp: express(),
+        basePath: "/api",
+        graphqlPath: "/graphql",
+      },
       database: { type: "postgres", url: PG_URL },
       schemas: { [unique]: { file: schemaFile } },
     });

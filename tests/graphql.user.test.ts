@@ -17,7 +17,11 @@ describe("GraphQL user CRUD (file adapter)", () => {
     await fs.rm(tmpDir, { recursive: true, force: true });
     await fs.mkdir(tmpDir, { recursive: true });
     const config = normalizeConfig({
-      server: { existingApp: express(), basePath: "/api", graphqlPath: "/graphql" },
+      server: {
+        existingApp: express(),
+        basePath: "/api",
+        graphqlPath: "/graphql",
+      },
       database: { type: "file", url: tmpDir },
       schemas: { user: { file: "./src/schemas/user.json" } },
     });
@@ -37,14 +41,19 @@ describe("GraphQL user CRUD (file adapter)", () => {
     const createMutation = `mutation Create($input: JSON!) { createUser(input: $input) { id email } }`;
     const createRes = await request(app)
       .post("/graphql")
-      .send({ query: createMutation, variables: { input: { email: "gq@ex.com", password: "p" } } })
+      .send({
+        query: createMutation,
+        variables: { input: { email: "gq@ex.com", password: "p" } },
+      })
       .expect(200);
     expect(createRes.body.data.createUser.id).toBeTruthy();
 
     const listQuery = `{ userList { id email } }`;
-    const listRes = await request(app).post("/graphql").send({ query: listQuery }).expect(200);
+    const listRes = await request(app)
+      .post("/graphql")
+      .send({ query: listQuery })
+      .expect(200);
     expect(Array.isArray(listRes.body.data.userList)).toBe(true);
     expect(listRes.body.data.userList.length).toBe(1);
   });
 });
-

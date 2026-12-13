@@ -15,11 +15,14 @@ export class MongoAdapter implements DBAdapter {
 
   async connect() {
     const mod = await import("mongodb");
-    const { MongoClient } = (mod as any);
+    const { MongoClient } = mod as any;
     this.client = new MongoClient(this.url);
     await this.client.connect();
     // Use db from URL or default
-    const dbName = (this.client as any).options?.dbName || new URL(this.url).pathname.replace(/^\//, "") || "test";
+    const dbName =
+      (this.client as any).options?.dbName ||
+      new URL(this.url).pathname.replace(/^\//, "") ||
+      "test";
     this.db = this.client.db(dbName);
   }
 
@@ -48,17 +51,23 @@ export class MongoAdapter implements DBAdapter {
         for (const [op, ov] of Object.entries<any>(v)) {
           switch (op) {
             case "eq":
-              sub.$eq = ov; break;
+              sub.$eq = ov;
+              break;
             case "in":
-              sub.$in = Array.isArray(ov) ? ov : [ov]; break;
+              sub.$in = Array.isArray(ov) ? ov : [ov];
+              break;
             case "gt":
-              sub.$gt = ov; break;
+              sub.$gt = ov;
+              break;
             case "gte":
-              sub.$gte = ov; break;
+              sub.$gte = ov;
+              break;
             case "lt":
-              sub.$lt = ov; break;
+              sub.$lt = ov;
+              break;
             case "lte":
-              sub.$lte = ov; break;
+              sub.$lte = ov;
+              break;
             case "contains":
               sub.$regex = String(ov);
               sub.$options = "i";
@@ -75,11 +84,17 @@ export class MongoAdapter implements DBAdapter {
     return q;
   }
 
-  async find(schema: NormalizedSchema, opts: { filter?: FindFilter; pagination?: Pagination; sort?: Sort }): Promise<any[]> {
+  async find(
+    schema: NormalizedSchema,
+    opts: { filter?: FindFilter; pagination?: Pagination; sort?: Sort },
+  ): Promise<any[]> {
     const col = this.collection(schema);
     const q = this.toMongoFilter(schema, opts.filter);
     const cursor = col.find(q);
-    if (opts.sort?.field) cursor.sort({ [opts.sort.field]: opts.sort.direction === "desc" ? -1 : 1 });
+    if (opts.sort?.field)
+      cursor.sort({
+        [opts.sort.field]: opts.sort.direction === "desc" ? -1 : 1,
+      });
     const limit = opts.pagination?.limit ?? 50;
     const offset = opts.pagination?.offset ?? 0;
     const rows = await cursor.skip(offset).limit(limit).toArray();
@@ -118,14 +133,18 @@ export class MongoAdapter implements DBAdapter {
     return rest;
   }
 
-  async update(schema: NormalizedSchema, id: any, patch: any): Promise<any | null> {
+  async update(
+    schema: NormalizedSchema,
+    id: any,
+    patch: any,
+  ): Promise<any | null> {
     const col = this.collection(schema);
     const toSet: any = { ...patch };
     if (schema.timestamps) toSet.updatedAt = new Date().toISOString();
     const res = await col.findOneAndUpdate(
       { [schema.primaryKey]: id },
       { $set: toSet },
-      { returnDocument: "after" }
+      { returnDocument: "after" },
     );
     if (!res.value) return null;
     const { _id, ...rest } = res.value;

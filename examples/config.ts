@@ -27,7 +27,13 @@ const config: Config = {
     userOrders: {
       base: "user",
       relations: [
-        { schema: "order", localField: "id", foreignField: "userId", as: "orders", type: "left" },
+        {
+          schema: "order",
+          localField: "id",
+          foreignField: "userId",
+          as: "orders",
+          type: "left",
+        },
       ],
     },
   },
@@ -36,4 +42,3 @@ const config: Config = {
 };
 
 export default config;
-

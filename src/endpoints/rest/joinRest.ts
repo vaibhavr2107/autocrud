@@ -27,7 +27,11 @@ function computeEtag(payload: any) {
   return `W/"${hash}"`;
 }
 
-export function generateJoinRestRouter(config: InternalConfig, schemas: NormalizedSchemas, adapter: DBAdapter) {
+export function generateJoinRestRouter(
+  config: InternalConfig,
+  schemas: NormalizedSchemas,
+  adapter: DBAdapter,
+) {
   const router = express.Router();
   const cache = new CacheManager(config);
   const joins = listJoins(config);
@@ -40,7 +44,9 @@ export function generateJoinRestRouter(config: InternalConfig, schemas: Normaliz
         const { filter, sort, pagination } = parseQuery(req.query);
         let relOpts: any = {};
         if (req.query.relations) {
-          try { relOpts = JSON.parse(String(req.query.relations)); } catch {}
+          try {
+            relOpts = JSON.parse(String(req.query.relations));
+          } catch {}
         }
         // Also accept alias-specific args like ordersFilter, ordersSortField, etc.
         for (const r of j.relations) {
@@ -56,17 +62,43 @@ export function generateJoinRestRouter(config: InternalConfig, schemas: Normaliz
           const rOffset = (req.query as any)[offsetKey];
           const obj: any = relOpts[r.as] ?? {};
           if (rf) {
-            try { obj.filter = typeof rf === 'string' ? JSON.parse(rf) : rf; } catch { obj.filter = rf; }
+            try {
+              obj.filter = typeof rf === "string" ? JSON.parse(rf) : rf;
+            } catch {
+              obj.filter = rf;
+            }
           }
-          if (rSortField) obj.sort = { field: String(rSortField), direction: String(rSortDir) === 'desc' ? 'desc' : 'asc' };
-          if (rLimit || rOffset) obj.pagination = { limit: rLimit ? Number(rLimit) : undefined, offset: rOffset ? Number(rOffset) : undefined };
+          if (rSortField)
+            obj.sort = {
+              field: String(rSortField),
+              direction: String(rSortDir) === "desc" ? "desc" : "asc",
+            };
+          if (rLimit || rOffset)
+            obj.pagination = {
+              limit: rLimit ? Number(rLimit) : undefined,
+              offset: rOffset ? Number(rOffset) : undefined,
+            };
           if (Object.keys(obj).length) relOpts[r.as] = obj;
         }
-        const key = cache.keyForList({ name: `join:${j.name}`, primaryKey: "id", timestamps: false, fields: {} } as any, { filter, sort, pagination, relations: relOpts });
+        const key = cache.keyForList(
+          {
+            name: `join:${j.name}`,
+            primaryKey: "id",
+            timestamps: false,
+            fields: {},
+          } as any,
+          { filter, sort, pagination, relations: relOpts },
+        );
         const rows = await cache.getOrSet(
           key,
-          async () => executeJoin(j, { filter, sort, pagination, relations: relOpts }, schemas, adapter),
-          { schema: `join:${j.name}` }
+          async () =>
+            executeJoin(
+              j,
+              { filter, sort, pagination, relations: relOpts },
+              schemas,
+              adapter,
+            ),
+          { schema: `join:${j.name}` },
         );
         const etag = computeEtag(rows);
         if (req.headers["if-none-match"] === etag) return res.status(304).end();

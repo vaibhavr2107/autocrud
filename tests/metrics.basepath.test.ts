@@ -17,7 +17,12 @@ describe("Metrics endpoint respects basePath", () => {
     await fs.rm(tmpDir, { recursive: true, force: true });
     await fs.mkdir(tmpDir, { recursive: true });
     const config = normalizeConfig({
-      server: { existingApp: express(), basePath: "/api", graphqlPath: "/graphql", metricsPath: "/autocurd-metrics" },
+      server: {
+        existingApp: express(),
+        basePath: "/api",
+        graphqlPath: "/graphql",
+        metricsPath: "/autocurd-metrics",
+      },
       database: { type: "file", url: tmpDir },
       schemas: { user: { file: "./src/schemas/user.json" } },
     });
@@ -38,4 +43,3 @@ describe("Metrics endpoint respects basePath", () => {
     expect(res.text).toMatch(/# HELP|autocrud_requests_total/);
   });
 });
-

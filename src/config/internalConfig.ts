@@ -2,16 +2,56 @@ import path from "node:path";
 import { assertConfigShape, type Config } from "./validators";
 
 export type InternalConfig = {
-  server: { port: number; portFallback: "error" | "increment" | "auto"; maxPortRetries: number; existingApp: any | null; basePath: string; graphqlPath: string; restEnabled: boolean; graphqlEnabled: boolean; loggingEnabled: boolean; logLevel: "fatal" | "error" | "warn" | "info" | "debug" | "trace"; tracingEnabled: boolean; metricsEnabled: boolean; metricsPath: string; healthEnabled: boolean; infoEnabled: boolean; listEnabled: boolean; schemaHotReloadEnabled: boolean };
+  server: {
+    port: number;
+    portFallback: "error" | "increment" | "auto";
+    maxPortRetries: number;
+    existingApp: any | null;
+    basePath: string;
+    graphqlPath: string;
+    restEnabled: boolean;
+    graphqlEnabled: boolean;
+    loggingEnabled: boolean;
+    logLevel: "fatal" | "error" | "warn" | "info" | "debug" | "trace";
+    tracingEnabled: boolean;
+    metricsEnabled: boolean;
+    metricsPath: string;
+    healthEnabled: boolean;
+    infoEnabled: boolean;
+    listEnabled: boolean;
+    schemaHotReloadEnabled: boolean;
+  };
   database: { type: "file" | "mongodb" | "postgres" | "sqlite"; url: string };
-  schemas: Record<string, { file: string; transform?: Config["schemas"][string]["transform"]; ops?: Partial<{ create: boolean; read: boolean; readOne: boolean; update: boolean; delete: boolean }> }>;
+  schemas: Record<
+    string,
+    {
+      file: string;
+      transform?: Config["schemas"][string]["transform"];
+      ops?: Partial<{
+        create: boolean;
+        read: boolean;
+        readOne: boolean;
+        update: boolean;
+        delete: boolean;
+      }>;
+    }
+  >;
   cache: { enabled: boolean; ttl: number };
   functional: { enabled: boolean };
   cwd: string;
-  joins?: Record<string, {
-    base: string;
-    relations: Array<{ schema: string; localField: string; foreignField: string; as: string; type: "inner" | "left" }>;
-  }>;
+  joins?: Record<
+    string,
+    {
+      base: string;
+      relations: Array<{
+        schema: string;
+        localField: string;
+        foreignField: string;
+        as: string;
+        type: "inner" | "left";
+      }>;
+    }
+  >;
 };
 
 export type { Config };
@@ -19,7 +59,10 @@ export type { Config };
 export function normalizeConfig(userConfig: unknown): InternalConfig {
   assertConfigShape(userConfig);
   const cwd = process.cwd();
-  const db = userConfig.database ?? { type: "file", url: path.join(cwd, "data") };
+  const db = userConfig.database ?? {
+    type: "file",
+    url: path.join(cwd, "data"),
+  };
   const server = userConfig.server ?? {};
 
   const schemas: InternalConfig["schemas"] = {};
@@ -74,7 +117,7 @@ export function normalizeConfig(userConfig: unknown): InternalConfig {
                 type: (r.type as any) ?? "inner",
               })),
             },
-          ])
+          ]),
         )
       : undefined,
   };

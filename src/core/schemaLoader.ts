@@ -31,22 +31,40 @@ export type SchemaDefinition = {
   fields: Record<string, FieldDef>;
 };
 
-export type NormalizedSchema = Required<Pick<SchemaDefinition, "name" | "fields">> & {
+export type NormalizedSchema = Required<
+  Pick<SchemaDefinition, "name" | "fields">
+> & {
   primaryKey: string;
   timestamps: boolean;
-  pk: { name: string; auto: boolean; strategy: "uuid" | "sequence"; start: number; step: number; type: FieldType };
+  pk: {
+    name: string;
+    auto: boolean;
+    strategy: "uuid" | "sequence";
+    start: number;
+    step: number;
+    type: FieldType;
+  };
 };
 
 export type NormalizedSchemas = Record<string, NormalizedSchema>;
 
-function validateSchema(name: string, data: any): asserts data is SchemaDefinition {
-  if (typeof data !== "object" || data == null) throw new Error(`SCHEMA_INVALID:${name}: root must be object`);
-  if (!data.fields || typeof data.fields !== "object") throw new Error(`SCHEMA_INVALID:${name}: missing fields`);
+function validateSchema(
+  name: string,
+  data: any,
+): asserts data is SchemaDefinition {
+  if (typeof data !== "object" || data == null)
+    throw new Error(`SCHEMA_INVALID:${name}: root must be object`);
+  if (!data.fields || typeof data.fields !== "object")
+    throw new Error(`SCHEMA_INVALID:${name}: missing fields`);
   for (const [fname, f] of Object.entries<any>(data.fields)) {
-    if (typeof f !== "object" || f == null) throw new Error(`SCHEMA_INVALID:${name}.${fname}: field must be object`);
-    if (!f.type) throw new Error(`SCHEMA_INVALID:${name}.${fname}: missing type`);
+    if (typeof f !== "object" || f == null)
+      throw new Error(`SCHEMA_INVALID:${name}.${fname}: field must be object`);
+    if (!f.type)
+      throw new Error(`SCHEMA_INVALID:${name}.${fname}: missing type`);
     if (!["string", "number", "boolean", "date", "json"].includes(f.type))
-      throw new Error(`SCHEMA_INVALID:${name}.${fname}: invalid type '${f.type}'`);
+      throw new Error(
+        `SCHEMA_INVALID:${name}.${fname}: invalid type '${f.type}'`,
+      );
   }
 }
 
@@ -65,7 +83,8 @@ function normalizeOne(name: string, raw: SchemaDefinition): NormalizedSchema {
     pkStrategy = (raw.primaryKey.strategy as any) ?? pkStrategy;
     pkStart = raw.primaryKey.start ?? pkStart;
     pkStep = raw.primaryKey.step ?? pkStep;
-    pkType = raw.primaryKey.type ?? (pkStrategy === "sequence" ? "number" : "string");
+    pkType =
+      raw.primaryKey.type ?? (pkStrategy === "sequence" ? "number" : "string");
   }
   const timestamps = raw.timestamps ?? true;
   const fields: Record<string, FieldDef> = { ...raw.fields };
@@ -81,11 +100,20 @@ function normalizeOne(name: string, raw: SchemaDefinition): NormalizedSchema {
     primaryKey: pkName,
     timestamps,
     fields,
-    pk: { name: pkName, auto: pkAuto, strategy: pkStrategy, start: pkStart, step: pkStep, type: pkType },
+    pk: {
+      name: pkName,
+      auto: pkAuto,
+      strategy: pkStrategy,
+      start: pkStart,
+      step: pkStep,
+      type: pkType,
+    },
   };
 }
 
-export async function loadSchemas(config: InternalConfig): Promise<NormalizedSchemas> {
+export async function loadSchemas(
+  config: InternalConfig,
+): Promise<NormalizedSchemas> {
   const out: NormalizedSchemas = {};
   for (const [name, s] of Object.entries(config.schemas)) {
     const filePath = s.file;

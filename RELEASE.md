@@ -5,10 +5,12 @@ This document captures the notes for the 0.1.5 release and the steps to publish 
 ## Highlights
 
 See CHANGELOG.md for the full list. Key changes in 0.1.5:
+
 - README updated with multi-protocol overview and upcoming MCP (Model Context Protocol) and gRPC toggle documentation.
 - README updated to reflect metrics under base path and compatibility route.
 
 Highlights (from earlier releases):
+
 - Auto CRUD for REST + GraphQL from JSON schemas
 - Functional API, joins, transforms, caching
 - DB adapters: File, SQLite, Postgres, MongoDB

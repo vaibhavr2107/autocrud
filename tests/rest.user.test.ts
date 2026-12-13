@@ -17,7 +17,11 @@ describe("REST user CRUD (file adapter)", () => {
     await fs.rm(tmpDir, { recursive: true, force: true });
     await fs.mkdir(tmpDir, { recursive: true });
     const config = normalizeConfig({
-      server: { existingApp: express(), basePath: "/api", graphqlPath: "/graphql" },
+      server: {
+        existingApp: express(),
+        basePath: "/api",
+        graphqlPath: "/graphql",
+      },
       database: { type: "file", url: tmpDir },
       schemas: {
         user: { file: "./src/schemas/user.json" },
@@ -51,7 +55,10 @@ describe("REST user CRUD (file adapter)", () => {
     expect(Array.isArray(list.body)).toBe(true);
     expect(list.body.length).toBe(1);
 
-    const upd = await request(app).patch(`/api/user/${id}`).send({ role: "user" }).expect(200);
+    const upd = await request(app)
+      .patch(`/api/user/${id}`)
+      .send({ role: "user" })
+      .expect(200);
     expect(upd.body.role).toBe("user");
 
     await request(app).delete(`/api/user/${id}`).expect(200);
@@ -59,4 +66,3 @@ describe("REST user CRUD (file adapter)", () => {
     await request(app).get(`/api/user/${id}`).expect(404);
   });
 });
-

@@ -4,7 +4,11 @@ import fs from "node:fs/promises";
 import { generateFunctions } from "../src";
 
 let hasSqlite = true;
-try { await import("better-sqlite3"); } catch { hasSqlite = false; }
+try {
+  await import("better-sqlite3");
+} catch {
+  hasSqlite = false;
+}
 const maybeDescribe: any = hasSqlite ? describe : describe.skip;
 
 const tmpDir = path.join(process.cwd(), ".tmp-seq-sqlite");
@@ -38,4 +42,3 @@ maybeDescribe("SQLite adapter sequence PK", () => {
     expect(b.id).toBe(a.id + 1);
   });
 });
-

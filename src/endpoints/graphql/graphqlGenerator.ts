@@ -1,8 +1,18 @@
 import type { InternalConfig } from "../../config/internalConfig";
-import type { NormalizedSchemas, NormalizedSchema, FieldDef } from "../../core/schemaLoader";
+import type {
+  NormalizedSchemas,
+  NormalizedSchema,
+  FieldDef,
+} from "../../core/schemaLoader";
 import type { DBAdapter } from "../../core/db/dbAdapter";
-import { applyAfterRead, applyBeforeSave } from "../../core/transform/transformer";
-import { compileCreateValidator, compileUpdateValidator } from "../../core/validation/validators";
+import {
+  applyAfterRead,
+  applyBeforeSave,
+} from "../../core/transform/transformer";
+import {
+  compileCreateValidator,
+  compileUpdateValidator,
+} from "../../core/validation/validators";
 
 function gqlType(f: FieldDef): string {
   switch (f.type) {
@@ -54,7 +64,9 @@ function buildTypeDefs(config: InternalConfig, schemas: NormalizedSchemas) {
     const fields = Object.entries(schema.fields)
       .map(([n, f]) => `${n}: ${gqlType(f)}`)
       .join("\n  ");
-    types.push(`type ${schema.name[0].toUpperCase()}${schema.name.slice(1)} {\n  ${fields}\n}`);
+    types.push(
+      `type ${schema.name[0].toUpperCase()}${schema.name.slice(1)} {\n  ${fields}\n}`,
+    );
     const typeName = schema.name[0].toUpperCase() + schema.name.slice(1);
     // Per-schema filter and sort
     const filterFields = Object.entries(schema.fields)
@@ -69,9 +81,13 @@ function buildTypeDefs(config: InternalConfig, schemas: NormalizedSchemas) {
     const ops = config.schemas[schema.name]?.ops ?? {};
     if (ops.readOne !== false) q.push(`${schema.name}(id: ID!): ${typeName}`);
     if (ops.read !== false)
-      q.push(`${schema.name}List(filter: ${typeName}Filter, pagination: PaginationInput, sort: ${typeName}Sort): [${typeName}!]!`);
-    if (ops.create !== false) m.push(`create${typeName}(input: JSON!): ${typeName}`);
-    if (ops.update !== false) m.push(`update${typeName}(id: ID!, input: JSON!): ${typeName}`);
+      q.push(
+        `${schema.name}List(filter: ${typeName}Filter, pagination: PaginationInput, sort: ${typeName}Sort): [${typeName}!]!`,
+      );
+    if (ops.create !== false)
+      m.push(`create${typeName}(input: JSON!): ${typeName}`);
+    if (ops.update !== false)
+      m.push(`update${typeName}(id: ID!, input: JSON!): ${typeName}`);
     if (ops.delete !== false) m.push(`delete${typeName}(id: ID!): Boolean!`);
   }
   const query = `extend type Query {\n  ${q.join("\n  ")}\n}`;
@@ -79,7 +95,11 @@ function buildTypeDefs(config: InternalConfig, schemas: NormalizedSchemas) {
   return [types.join("\n\n"), query, mutation].join("\n\n");
 }
 
-export function generateGraphQL(config: InternalConfig, schemas: NormalizedSchemas, adapter: DBAdapter) {
+export function generateGraphQL(
+  config: InternalConfig,
+  schemas: NormalizedSchemas,
+  adapter: DBAdapter,
+) {
   const typeDefs = buildTypeDefs(config, schemas);
   const resolvers: any = {
     Query: {},
@@ -87,7 +107,7 @@ export function generateGraphQL(config: InternalConfig, schemas: NormalizedSchem
     JSON: {
       __serialize: (v: any) => v,
       __parseValue: (v: any) => v,
-      __parseLiteral: (ast: any) => (ast?.value ?? null),
+      __parseLiteral: (ast: any) => ast?.value ?? null,
     },
   };
 
@@ -99,7 +119,8 @@ export function generateGraphQL(config: InternalConfig, schemas: NormalizedSchem
       const obj: any = {};
       for (const [op, val] of Object.entries<any>(ops)) {
         if (val === undefined || val === null) continue;
-        if (["eq", "in", "gt", "gte", "lt", "lte", "contains"].includes(op)) obj[op] = val;
+        if (["eq", "in", "gt", "gte", "lt", "lte", "contains"].includes(op))
+          obj[op] = val;
       }
       if (Object.keys(obj).length) findFilter[field] = obj;
     }
@@ -116,27 +137,63 @@ export function generateGraphQL(config: InternalConfig, schemas: NormalizedSchem
       };
     }
     if ((config.schemas[schema.name]?.ops?.read ?? true) !== false) {
-      resolvers.Query[`${schema.name}List`] = async (_: any, { filter, pagination, sort }: any) => {
+      resolvers.Query[`${schema.name}List`] = async (
+        _: any,
+        { filter, pagination, sort }: any,
+      ) => {
         const findFilter = toFindFilter(filter);
-        const sortOpt = sort?.field ? { field: sort.field as string, direction: sort.direction === "desc" ? "desc" : "asc" } : undefined;
-        const pagOpt = pagination ? { limit: pagination.limit, offset: pagination.offset } : undefined;
-        const rows = await adapter.find(schema, { filter: findFilter, pagination: pagOpt, sort: sortOpt });
+        const sortOpt = sort?.field
+          ? {
+              field: sort.field as string,
+              direction:
+                sort.direction === "desc"
+                  ? ("desc" as const)
+                  : ("asc" as const),
+            }
+          : undefined;
+        const pagOpt = pagination
+          ? { limit: pagination.limit, offset: pagination.offset }
+          : undefined;
+        const rows = await adapter.find(schema, {
+          filter: findFilter,
+          pagination: pagOpt,
+          sort: sortOpt,
+        });
         return rows.map((d) => applyAfterRead(config, schema, d));
       };
     }
     if ((config.schemas[schema.name]?.ops?.create ?? true) !== false) {
-      resolvers.Mutation[`create${typeName}`] = async (_: any, { input }: any) => {
+      resolvers.Mutation[`create${typeName}`] = async (
+        _: any,
+        { input }: any,
+      ) => {
         const ok = validateCreate(input);
-        if (!ok) throw new Error(`VALIDATION_ERROR: ${JSON.stringify(validateCreate.errors)}`);
-        const created = await adapter.insert(schema, applyBeforeSave(config, schema, input));
+        if (!ok)
+          throw new Error(
+            `VALIDATION_ERROR: ${JSON.stringify(validateCreate.errors)}`,
+          );
+        const created = await adapter.insert(
+          schema,
+          applyBeforeSave(config, schema, input),
+        );
         return applyAfterRead(config, schema, created);
       };
     }
     if ((config.schemas[schema.name]?.ops?.update ?? true) !== false) {
-      resolvers.Mutation[`update${typeName}`] = async (_: any, { id, input }: any) => {
+      resolvers.Mutation[`update${typeName}`] = async (
+        _: any,
+        { id, input }: any,
+      ) => {
         const ok = validateUpdate(input);
-        if (!ok) throw new Error(`VALIDATION_ERROR: ${JSON.stringify(validateUpdate.errors)}`);
-        const updated = await adapter.update(schema, id, applyBeforeSave(config, schema, input));
+        if (!ok)
+          throw new Error(
+            `VALIDATION_ERROR: ${JSON.stringify(validateUpdate.errors)}`,
+          );
+        const updated = await adapter.update(
+          schema,
+          id,
+          applyBeforeSave(config, schema, input),
+        );
         if (!updated) return null;
         return applyAfterRead(config, schema, updated);
       };
@@ -178,18 +235,43 @@ export function generateGraphQL(config: InternalConfig, schemas: NormalizedSchem
           const rPag = args[`${r.as}Pagination`];
           relOpts[r.as] = {
             filter: toFindFilter(rFilter),
-            sort: rSort?.field ? { field: rSort.field as string, direction: rSort.direction === "desc" ? "desc" : "asc" } : undefined,
-            pagination: rPag ? { limit: rPag.limit, offset: rPag.offset } : undefined,
+            sort: rSort?.field
+              ? {
+                  field: rSort.field as string,
+                  direction:
+                    rSort.direction === "desc"
+                      ? ("desc" as const)
+                      : ("asc" as const),
+                }
+              : undefined,
+            pagination: rPag
+              ? { limit: rPag.limit, offset: rPag.offset }
+              : undefined,
           };
         }
         const baseFilter = toFindFilter(args.filter);
-        const baseSort = args.sort?.field ? { field: args.sort.field as string, direction: args.sort.direction === "desc" ? "desc" : "asc" } : undefined;
-        const basePag = args.pagination ? { limit: args.pagination.limit, offset: args.pagination.offset } : undefined;
+        const baseSort = args.sort?.field
+          ? {
+              field: args.sort.field as string,
+              direction:
+                args.sort.direction === "desc"
+                  ? ("desc" as const)
+                  : ("asc" as const),
+            }
+          : undefined;
+        const basePag = args.pagination
+          ? { limit: args.pagination.limit, offset: args.pagination.offset }
+          : undefined;
         const rows = await executeJoin(
           { name, base: j.base, relations: j.relations } as any,
-          { filter: baseFilter, pagination: basePag, sort: baseSort, relations: relOpts },
+          {
+            filter: baseFilter,
+            pagination: basePag,
+            sort: baseSort,
+            relations: relOpts,
+          },
           schemas,
-          adapter
+          adapter,
         );
         return rows.map((row: any) => {
           const base = { ...row };

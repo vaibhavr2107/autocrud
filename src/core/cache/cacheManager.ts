@@ -24,17 +24,23 @@ export class CacheManager {
   }
 
   private registerKey(schemaName: string, key: string, id?: string) {
-    if (!this.schemaKeys.has(schemaName)) this.schemaKeys.set(schemaName, new Set());
+    if (!this.schemaKeys.has(schemaName))
+      this.schemaKeys.set(schemaName, new Set());
     this.schemaKeys.get(schemaName)!.add(key);
     if (id !== undefined) {
-      if (!this.itemKeys.has(schemaName)) this.itemKeys.set(schemaName, new Map());
+      if (!this.itemKeys.has(schemaName))
+        this.itemKeys.set(schemaName, new Map());
       const m = this.itemKeys.get(schemaName)!;
       if (!m.has(id)) m.set(id, new Set());
       m.get(id)!.add(key);
     }
   }
 
-  async getOrSet<T>(key: string, fn: () => Promise<T>, meta?: { schema: string; id?: string }): Promise<T> {
+  async getOrSet<T>(
+    key: string,
+    fn: () => Promise<T>,
+    meta?: { schema: string; id?: string },
+  ): Promise<T> {
     if (!this.enabled) return await fn();
     const cached = this.cache.get(key);
     if (cached !== undefined) return cached as T;

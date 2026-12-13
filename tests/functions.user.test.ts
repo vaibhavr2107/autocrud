@@ -26,7 +26,10 @@ describe("Functional CRUD API (file adapter)", () => {
   });
 
   it("performs CRUD via functions", async () => {
-    const created = await api.user.insert({ email: "fx@ex.com", password: "p" });
+    const created = await api.user.insert({
+      email: "fx@ex.com",
+      password: "p",
+    });
     expect(created.id).toBeTruthy();
     const id = created.id;
     const one = await api.user.findById(id);
@@ -39,4 +42,3 @@ describe("Functional CRUD API (file adapter)", () => {
     expect(ok).toBe(true);
   });
 });
-

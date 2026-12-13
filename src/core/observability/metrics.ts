@@ -10,7 +10,10 @@ class Counter {
     this.store.set(key, (this.store.get(key) ?? 0) + value);
   }
   snapshot() {
-    return Array.from(this.store.entries()).map(([k, v]) => ({ labels: JSON.parse(k), value: v }));
+    return Array.from(this.store.entries()).map(([k, v]) => ({
+      labels: JSON.parse(k) as Labels,
+      value: v,
+    }));
   }
 }
 
@@ -24,7 +27,10 @@ class Summary {
     this.store.set(key, cur);
   }
   snapshot() {
-    return Array.from(this.store.entries()).map(([k, v]) => ({ labels: JSON.parse(k), ...v }));
+    return Array.from(this.store.entries()).map(([k, v]) => ({
+      labels: JSON.parse(k) as Labels,
+      ...v,
+    }));
   }
 }
 
@@ -39,8 +45,13 @@ export class Metrics {
       if (!self.config.server.metricsEnabled) return next();
       const start = Date.now();
       res.on("finish", () => {
-        const route = req.route?.path || req.path || req.originalUrl || "unknown";
-        self.requests.inc({ method: req.method, route, code: String(res.statusCode) });
+        const route =
+          req.route?.path || req.path || req.originalUrl || "unknown";
+        self.requests.inc({
+          method: req.method,
+          route,
+          code: String(res.statusCode),
+        });
         self.durations.observe({ route }, Date.now() - start);
       });
       next();
@@ -57,7 +68,9 @@ export class Metrics {
         .join(",");
       lines.push(`autocrud_requests_total{${lbl}} ${r.value}`);
     }
-    lines.push(`# HELP autocrud_request_duration_ms Summary of request durations`);
+    lines.push(
+      `# HELP autocrud_request_duration_ms Summary of request durations`,
+    );
     lines.push(`# TYPE autocrud_request_duration_ms summary`);
     for (const s of this.durations.snapshot()) {
       const lbl = Object.entries(s.labels)
@@ -69,4 +82,3 @@ export class Metrics {
     return lines.join("\n") + "\n";
   }
 }
-

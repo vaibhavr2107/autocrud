@@ -21,7 +21,12 @@ describe("Server port fallback behavior", () => {
   it("throws on conflict with fallback=error", async () => {
     // Start first instance on ephemeral port
     const baseConfig = normalizeConfig({
-      server: { port: 4000, basePath: "/api", graphqlPath: "/graphql", portFallback: "auto" as any },
+      server: {
+        port: 4000,
+        basePath: "/api",
+        graphqlPath: "/graphql",
+        portFallback: "auto" as any,
+      },
       database: { type: "file", url: tmpDir },
       schemas: { user: { file: "./src/schemas/user.json" } },
     });
@@ -32,7 +37,12 @@ describe("Server port fallback behavior", () => {
 
     // Try second instance on the same port with fallback=error
     const conflictConfig = normalizeConfig({
-      server: { port: bound, basePath: "/api", graphqlPath: "/graphql", portFallback: "error" as any },
+      server: {
+        port: bound,
+        basePath: "/api",
+        graphqlPath: "/graphql",
+        portFallback: "error" as any,
+      },
       database: { type: "file", url: tmpDir },
       schemas: { user: { file: "./src/schemas/user.json" } },
     });
@@ -45,7 +55,12 @@ describe("Server port fallback behavior", () => {
   it("increments port on conflict when fallback=increment", async () => {
     // First server on ephemeral
     const baseConfig = normalizeConfig({
-      server: { port: 4000, basePath: "/api", graphqlPath: "/graphql", portFallback: "auto" as any },
+      server: {
+        port: 4000,
+        basePath: "/api",
+        graphqlPath: "/graphql",
+        portFallback: "auto" as any,
+      },
       database: { type: "file", url: tmpDir },
       schemas: { user: { file: "./src/schemas/user.json" } },
     });
@@ -56,7 +71,13 @@ describe("Server port fallback behavior", () => {
 
     // Second server attempts same port but with increment fallback
     const incConfig = normalizeConfig({
-      server: { port: bound, basePath: "/api", graphqlPath: "/graphql", portFallback: "increment" as any, maxPortRetries: 3 },
+      server: {
+        port: bound,
+        basePath: "/api",
+        graphqlPath: "/graphql",
+        portFallback: "increment" as any,
+        maxPortRetries: 3,
+      },
       database: { type: "file", url: tmpDir },
       schemas: { user: { file: "./src/schemas/user.json" } },
     });
@@ -65,7 +86,9 @@ describe("Server port fallback behavior", () => {
     const { server: srv2 } = await orch2.start();
     const bound2 = (srv2!.address() as any).port as number;
     expect(bound2).not.toBe(bound);
-    const info = await request(`http://localhost:${bound2}`).get("/autocurd-info").expect(200);
+    const info = await request(`http://localhost:${bound2}`)
+      .get("/autocurd-info")
+      .expect(200);
     expect(info.body.server.actualPort).toBe(bound2);
     await orch2.stop();
     await orch1.stop();
@@ -74,7 +97,12 @@ describe("Server port fallback behavior", () => {
   it("binds to ephemeral port when fallback=auto", async () => {
     // First server on ephemeral
     const baseConfig = normalizeConfig({
-      server: { port: 4000, basePath: "/api", graphqlPath: "/graphql", portFallback: "auto" as any },
+      server: {
+        port: 4000,
+        basePath: "/api",
+        graphqlPath: "/graphql",
+        portFallback: "auto" as any,
+      },
       database: { type: "file", url: tmpDir },
       schemas: { user: { file: "./src/schemas/user.json" } },
     });
@@ -85,7 +113,12 @@ describe("Server port fallback behavior", () => {
 
     // Second server auto-picks a different port
     const autoConfig = normalizeConfig({
-      server: { port: bound, basePath: "/api", graphqlPath: "/graphql", portFallback: "auto" as any },
+      server: {
+        port: bound,
+        basePath: "/api",
+        graphqlPath: "/graphql",
+        portFallback: "auto" as any,
+      },
       database: { type: "file", url: tmpDir },
       schemas: { user: { file: "./src/schemas/user.json" } },
     });
@@ -95,7 +128,9 @@ describe("Server port fallback behavior", () => {
     const bound2 = (srv2!.address() as any).port as number;
     expect(bound2).toBeTypeOf("number");
     expect(bound2).not.toBe(bound);
-    const info = await request(`http://localhost:${bound2}`).get("/autocurd-info").expect(200);
+    const info = await request(`http://localhost:${bound2}`)
+      .get("/autocurd-info")
+      .expect(200);
     expect(info.body.server.actualPort).toBe(bound2);
     await orch2.stop();
     await orch1.stop();

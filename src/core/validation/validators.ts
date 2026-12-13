@@ -1,7 +1,11 @@
 import Ajv from "ajv";
 import type { NormalizedSchema, FieldDef } from "../schemaLoader";
 
-const ajv = new Ajv({ allErrors: true, coerceTypes: true, removeAdditional: false });
+const ajv = new Ajv({
+  allErrors: true,
+  coerceTypes: true,
+  removeAdditional: false,
+});
 
 function jsonSchemaType(field: FieldDef) {
   switch (field.type) {
@@ -23,7 +27,10 @@ function buildSchemaObject(schema: NormalizedSchema, partial: boolean) {
   const required: string[] = [];
   for (const [name, def] of Object.entries(schema.fields)) {
     properties[name] = jsonSchemaType(def);
-    const isServerManaged = name === schema.primaryKey || name === "createdAt" || name === "updatedAt";
+    const isServerManaged =
+      name === schema.primaryKey ||
+      name === "createdAt" ||
+      name === "updatedAt";
     if (!partial && def.required && !isServerManaged) required.push(name);
   }
   const obj: any = { type: "object", properties, additionalProperties: false };
@@ -40,4 +47,3 @@ export function compileUpdateValidator(schema: NormalizedSchema) {
   const jsonSchema = buildSchemaObject(schema, true);
   return ajv.compile(jsonSchema);
 }
-
