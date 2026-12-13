@@ -184,8 +184,10 @@ export class SqliteAdapter implements DBAdapter {
     const db = this.ensureDB();
     const pk = schema.primaryKey;
     const now = new Date().toISOString();
-    const id = doc[pk] ?? uuidv4();
-    const toInsert: any = { ...doc, [pk]: id };
+    const id =
+      doc[pk] ?? (schema.pk.strategy === "sequence" ? undefined : uuidv4());
+    const toInsert: any = { ...doc };
+    if (id !== undefined) toInsert[pk] = id;
     if (schema.timestamps) {
       toInsert.createdAt = now;
       toInsert.updatedAt = now;
