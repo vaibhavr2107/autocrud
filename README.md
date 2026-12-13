@@ -1,11 +1,13 @@
 # Autocrud
 
-Plug-and-play Node.js library that auto-generates CRUD REST + GraphQL endpoints and a functional API from simple JSON schemas. Ships with multiple database adapters, transforms, caching, joins, observability, and hot-reload.
+`autocrud` eliminates repetitive backend boilerplate by generating production-ready REST, GraphQL, and upcoming gRPC and MCP (Model Context Protocol) interfaces directly from a single data model and declarative configuration. While existing frameworks lock teams into one transport layer or require separate schemas for human APIs and AI agents, `autocrud` unifies database adapters, caching, and multi-protocol exposure out of the box. By bridging traditional backend services with native MCP tool generation, it enables developers and AI engineering teams to turn core domain models into agent-ready infrastructure in minutes.
+
+> **Current status (`v0.1.4`):** Functions, REST, and GraphQL are available today. gRPC and MCP (Model Context Protocol) are upcoming next features using the same configuration toggle model (`restEnabled`, `graphqlEnabled`, `grpcEnabled`, `mcpEnabled`).
 
 Core ideas
 
 - Define schemas as JSON files (or generate them). No code for CRUD.
-- Get three ways to use them: Functions, REST, and GraphQL.
+- Multi-protocol exposure from one config: Functions, REST, and GraphQL today; gRPC and MCP (Model Context Protocol) coming next via simple toggles.
 - Swap storage by adapter: File, SQLite, Postgres, or MongoDB.
 - Opt-in transforms, caching, joins, observability, and live schema reload.
 
@@ -187,6 +189,24 @@ Protocol matrix (REST, GraphQL, Functions)
 | Pagination | `limit`/`offset` query | `pagination: PaginationInput` | `pagination` option |
 | ETag 304 | Yes on GET | N/A | N/A |
 
+Upcoming protocol toggles (next: gRPC & MCP)
+
+Just like `server.restEnabled` and `server.graphqlEnabled` toggle REST and GraphQL from the same config, upcoming releases will add toggleable gRPC and MCP (Model Context Protocol) interfaces backed by the same schemas, `ops` flags, AJV validation, transforms, caching, and joins:
+
+```js
+// Planned multi-protocol toggle configuration (REST + GraphQL available now; gRPC + MCP next)
+server: {
+  restEnabled: true,
+  graphqlEnabled: true,
+  grpcEnabled: true, // planned
+  mcpEnabled: true,  // planned
+  mcpPath: "/mcp"    // planned
+}
+```
+
+- **MCP (Model Context Protocol, planned):** Native MCP tool and resource generation per schema and join (respecting `schemas.<name>.ops`), turning core domain models into agent-ready infrastructure without separate agent schemas.
+- **gRPC (planned):** Auto-generated `.proto` service definitions and gRPC handlers sharing the same database adapters, caching, and validation layer.
+
 GraphQL typed filter, sort, pagination (reference)
 
 | Input | Fields |
@@ -326,8 +346,10 @@ Testing & CI/CD
   - Runs typecheck, tests, build on push/PR (Node 18/20)
   - Publishes to npm on tag `v*` if `NPM_TOKEN` is set in repo secrets
 
-Roadmap (advanced)
+Roadmap (next & advanced)
 
+- **MCP (Model Context Protocol) interface toggle (next):** `server.mcpEnabled` / `server.mcpPath` to auto-generate native MCP tools and resources from JSON schemas and joins, respecting `ops` flags, AJV validation, transforms, and caching.
+- **gRPC interface toggle (next):** `server.grpcEnabled` to expose auto-generated gRPC services and `.proto` contracts from the same declarative config.
 - Migrations and schema evolution
 - Redis cache provider
 - WebSockets for live updates
