@@ -54,3 +54,8 @@ Added
 
 Changed
 - README Observability section documents metrics path under base path and compatibility route.
+
+## [0.1.5] - 2026-12-13
+
+Changed
+- README updated with multi-protocol overview and upcoming MCP (Model Context Protocol) and gRPC toggle documentation.

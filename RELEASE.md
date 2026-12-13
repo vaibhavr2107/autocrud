@@ -1,11 +1,11 @@
-# Release 0.1.4
+# Release 0.1.5
 
-This document captures the notes for the 0.1.4 release and the steps to publish to npm.
+This document captures the notes for the 0.1.5 release and the steps to publish to npm.
 
 ## Highlights
 
-See CHANGELOG.md for the full list. Key changes in 0.1.4:
-- `/autocurd-info` adds `server.metricsPathFull` (full metrics route under base path).
+See CHANGELOG.md for the full list. Key changes in 0.1.5:
+- README updated with multi-protocol overview and upcoming MCP (Model Context Protocol) and gRPC toggle documentation.
 - README updated to reflect metrics under base path and compatibility route.
 
 Highlights (from earlier releases):
@@ -34,16 +34,16 @@ git status
 
 # Commit current changes
 git add .
-git commit -m "chore(release): v0.1.4"
+git commit -m "chore(release): v0.1.5"
 
 # Tag
-git tag v0.1.4
+git tag v0.1.5
 
 # Push
 git push -u origin main --tags
 ```
 
-Create a GitHub release for tag `v0.1.4` and paste the notes from CHANGELOG.
+Create a GitHub release for tag `v0.1.5` and paste the notes from CHANGELOG.
 
 ## Publish to npm
 

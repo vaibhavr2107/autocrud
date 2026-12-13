@@ -2,7 +2,7 @@
 
 `autocrud` eliminates repetitive backend boilerplate by generating production-ready REST, GraphQL, and upcoming gRPC and MCP (Model Context Protocol) interfaces directly from a single data model and declarative configuration. While existing frameworks lock teams into one transport layer or require separate schemas for human APIs and AI agents, `autocrud` unifies database adapters, caching, and multi-protocol exposure out of the box. By bridging traditional backend services with native MCP tool generation, it enables developers and AI engineering teams to turn core domain models into agent-ready infrastructure in minutes.
 
-> **Current status (`v0.1.4`):** Functions, REST, and GraphQL are available today. gRPC and MCP (Model Context Protocol) are upcoming next features using the same configuration toggle model (`restEnabled`, `graphqlEnabled`, `grpcEnabled`, `mcpEnabled`).
+> **Current status (`v0.1.5`):** Functions, REST, and GraphQL are available today. gRPC and MCP (Model Context Protocol) are upcoming next features using the same configuration toggle model (`restEnabled`, `graphqlEnabled`, `grpcEnabled`, `mcpEnabled`).
 
 Core ideas
 
